@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coração 3D Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+        
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #ff6b6b, #ffa5a5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .heart-container {
+            perspective: 1000px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .heart {
+            width: 200px;
+            height: 180px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            margin: 0 auto;
+        }
+        
+        .heart:hover {
+            transform: rotateY(15deg) rotateX(10deg) scale(1.05);
+        }
+        
+        .heart:active {
+            transform: scale(0.95);
+        }
+        
+        .heart-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: #ff4757;
+            border-radius: 50% 50% 0 0;
+            transform-origin: center bottom;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+        }
+        
+        .heart-face:before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart-face:after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        .heart-face.front {
+            transform: translateZ(15px);
+        }
+        
+        .heart-face.back {
+            transform: translateZ(-15px) rotateY(180deg);
+        }
+        
+        .heart-face.left {
+            transform: translateX(-15px) rotateY(-90deg);
+            width: 30px;
+        }
+        
+        .heart-face.right {
+            transform: translateX(185px) rotateY(90deg);
+            width: 30px;
+        }
+        
+        .heart-face.top {
+            transform: translateY(-15px) rotateX(90deg);
+            height: 30px;
+            border-radius: 50% 50% 0 0;
+        }
+        
+        .heart-face.bottom {
+            transform: translateY(165px) rotateX(-90deg);
+            height: 30px;
+            border-radius: 0 0 50% 50%;
+        }
+        
+        .instructions {
+            color: white;
+            margin-top: 30px;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        
+        .pulse {
+            position: absolute;
+            width: 240px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 71, 87, 0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            animation: pulse 2s infinite;
+        }
+        
+        .pulse:nth-child(2) {
+            animation-delay: 0.7s;
+        }
+        
+        .pulse:nth-child(3) {
+            animation-delay: 1.4s;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.7;
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(1.4);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+        }
+        
+        .color-indicator {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .heart-bg {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+        
+        footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg" id="hearts-bg"></div>
+    
+    <div class="container">
+        <h1>Coração 3D Interativo</h1>
+        
+        <div class="heart-container">
+            <div class="pulse"></div>
+            <div class="pulse"></div>
+            <div class="pulse"></div>
+            <div class="heart" id="heart">
+                <div class="heart-face front"></div>
+                <div class="heart-face back"></div>
+                <div class="heart-face left"></div>
+                <div class="heart-face right"></div>
+                <div class="heart-face top"></div>
+                <div class="heart-face bottom"></div>
+            </div>
+        </div>
+        
+        <div class="instructions">Clique no coração para mudar sua cor!</div>
+        <div class="color-indicator" id="color-indicator">Cor atual: Vermelho</div>
+    </div>
+    
+    <footer>
+        Criado com ❤️ - Coração 3D Interativo
+    </footer>
+
+    <script>
+        const heart = document.getElementById('heart');
+        const heartFaces = document.querySelectorAll('.heart-face');
+        const colorIndicator = document.getElementById('color-indicator');
+        const heartsBg = document.getElementById('hearts-bg');
+        
+        const colors = [
+            { name: 'Vermelho', value: '#ff4757' },
+            { name: 'Verde', value: '#2ed573' },
+            { name: 'Azul', value: '#1e90ff' },
+            { name: 'Laranja', value: '#ffa502' },
+            { name: 'Roxo', value: '#a55eea' },
+            { name: 'Rosa', value: '#ff6b81' },
+            { name: 'Azul Claro', value: '#70a1ff' },
+            { name: 'Vermelho Alaranjado', value: '#ff6348' },
+            { name: 'Amarelo', value: '#eccc68' },
+            { name: 'Verde Claro', value: '#7bed9f' },
+            { name: 'Rosa Claro', value: '#ff9ff3' },
+            { name: 'Azul Marinho', value: '#3742fa' }
+        ];
+        
+        let currentColorIndex = 0;
+        
+        // Criar corações de fundo
+        for (let i = 0; i < 20; i++) {
+            const heartBg = document.createElement('div');
+            heartBg.classList.add('heart-bg');
+            heartBg.innerHTML = '❤️';
+            heartBg.style.left = `${Math.random() * 100}%`;
+            heartBg.style.fontSize = `${Math.random() * 30 + 20}px`;
+            heartBg.style.animationDuration = `${Math.random() * 20 + 10}s`;
+            heartBg.style.animationDelay = `${Math.random() * 5}s`;
+            heartsBg.appendChild(heartBg);
+        }
+        
+        heart.addEventListener('click', function() {
+            // Muda para a próxima cor
+            currentColorIndex = (currentColorIndex + 1) % colors.length;
+            const currentColor = colors[currentColorIndex];
+            
+            // Aplica a nova cor a todas as faces do coração
+            heartFaces.forEach(face => {
+                face.style.backgroundColor = currentColor.value;
+                face.style.boxShadow = `0 0 20px ${currentColor.value}80`;
+            });
+            
+            // Atualiza o indicador de cor
+            colorIndicator.textContent = `Cor atual: ${currentColor.name}`;
+            
+            // Efeito de clique
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+            
+            // Atualiza as pulsações
+            updatePulses();
+        });
+        
+        // Atualizar as pulsações para a cor atual
+        function updatePulses() {
+            const pulses = document.querySelectorAll('.pulse');
+            const currentColor = colors[currentColorIndex];
+            pulses.forEach(pulse => {
+                pulse.style.background = `${currentColor.value}30`;
+            });
+        }
+        
+        // Adiciona animação de pulsação contínua
+        setInterval(() => {
+            updatePulses();
+        }, 2000);
+    </script>
+</body>
+</html>
